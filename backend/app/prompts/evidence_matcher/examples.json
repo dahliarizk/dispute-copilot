@@ -1,0 +1,55 @@
+[
+  {
+    "input": {
+      "advocate_for": "consumer",
+      "claim_text": "The item never arrived.",
+      "requirements": "demo-r1: Proof the goods were delivered to the cardholder's address.",
+      "evidence": "ev_001 [tracking, carrier, 2026-04-02]: Delivered; signature captured 'J. Smith' (cardholder name), delivery photo attached, address matches the order."
+    },
+    "output": {
+      "results": [
+        {"requirement_id": "demo-r1", "status": "merchant_supported", "satisfied_by": ["ev_001"], "reasoning": "A signed, photographed delivery to the correct address affirmatively shows receipt, even though the case is filed for the consumer."}
+      ]
+    }
+  },
+  {
+    "input": {
+      "advocate_for": "consumer",
+      "claim_text": "They kept charging me after I cancelled.",
+      "requirements": "demo-r1: Proof the cancellation was received and acknowledged before the disputed charge.",
+      "evidence": "ev_001 [email, merchant, 2026-05-01]: 'Your cancellation is confirmed, effective immediately.'\nev_002 [transaction, bank, 2026-05-15]: Monthly fee charged, USD 29.00."
+    },
+    "output": {
+      "results": [
+        {"requirement_id": "demo-r1", "status": "consumer_supported", "satisfied_by": ["ev_001", "ev_002"], "reasoning": "A confirmed cancellation (ev_001) predates the disputed charge (ev_002)."}
+      ]
+    }
+  },
+  {
+    "input": {
+      "advocate_for": "consumer",
+      "claim_text": "The headphones were defective.",
+      "requirements": "demo-r1: Proof the product was defective.",
+      "evidence": "ev_001 [email, cardholder, 2026-06-10]: 'They stopped working after a week.'"
+    },
+    "output": {
+      "results": [
+        {"requirement_id": "demo-r1", "status": "gap", "satisfied_by": [], "reasoning": "Only the cardholder's own unproven assertion; no photo, video, or third-party assessment of the defect."}
+      ]
+    }
+  },
+  {
+    "input": {
+      "advocate_for": "consumer",
+      "claim_text": "Package marked delivered but I never got it.",
+      "requirements": "demo-r1: Proof of delivery to the correct address.\ndemo-r2: If a refund was issued, proof the account was credited.",
+      "evidence": "ev_001 [tracking, carrier, 2026-07-03]: 'Delivered, left at door.' No signature, no photo; label is missing the unit number."
+    },
+    "output": {
+      "results": [
+        {"requirement_id": "demo-r1", "status": "contested", "satisfied_by": ["ev_001"], "reasoning": "A delivery scan exists but lacks a signature or photo and the address is incomplete, so it cuts both ways."},
+        {"requirement_id": "demo-r2", "status": "not_applicable", "satisfied_by": [], "reasoning": "No refund was issued, so this conditional point does not arise."}
+      ]
+    }
+  }
+]

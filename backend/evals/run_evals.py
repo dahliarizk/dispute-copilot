@@ -1,3 +1,4 @@
+import argparse
 import json
 import sys
 from collections import defaultdict
@@ -7,8 +8,10 @@ from pathlib import Path
 # Make the backend root importable when this script is run from a subdirectory.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.models import EvalCase  # noqa: E402
+from app.models import EvalCase, ReasonCodeRule  # noqa: E402
+from app.pipeline.evidence import match_evidence_to_requirements  # noqa: E402
 from app.pipeline.reason_code import match_reason_code  # noqa: E402
+from app.pipeline.requirements import build_requirement_checklist  # noqa: E402
 from app.prompts._shared.loader import load_prompt  # noqa: E402
 from app.rules_loader import load_rules  # noqa: E402
 
@@ -23,15 +26,20 @@ def load_cases() -> list[EvalCase]:
     ]
 
 
-def main() -> None:
-    rules = load_rules()
-    cases = load_cases()
+def _save(name: str, version: str, payload: dict[str, object]) -> Path:
+    RESULTS_DIR.mkdir(exist_ok=True)
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    out_path = RESULTS_DIR / f"{name}_v{version}_{stamp}.json"
+    out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return out_path
+
+
+def eval_reason_code(cases: list[EvalCase], rules: list[ReasonCodeRule]) -> None:
+    print("=== reason_code_matcher ===")
     version = load_prompt("reason_code_matcher").version
 
     rows: list[dict[str, object]] = []
-    correct = 0
-    in_tokens = 0
-    out_tokens = 0
+    correct = in_tokens = out_tokens = 0
 
     for case in cases:
         result = match_reason_code(case.dispute.claim_text, rules)
@@ -59,7 +67,6 @@ def main() -> None:
 
     n = len(cases)
     acc = correct / n if n else 0.0
-
     print()
     print(f"Reason-code accuracy: {correct}/{n} = {acc:.1%}")
 
@@ -70,29 +77,146 @@ def main() -> None:
         bucket = by_diff.get(diff, [])
         if bucket:
             print(f"  {diff:7} {sum(bucket)}/{len(bucket)}")
-
     print(f"Tokens: {in_tokens} in / {out_tokens} out")
 
-    RESULTS_DIR.mkdir(exist_ok=True)
-    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    out_path = RESULTS_DIR / f"reason_code_matcher_v{version}_{stamp}.json"
-    out_path.write_text(
-        json.dumps(
-            {
-                "prompt": "reason_code_matcher",
-                "version": version,
-                "accuracy": acc,
-                "correct": correct,
-                "total": n,
-                "input_tokens": in_tokens,
-                "output_tokens": out_tokens,
-                "rows": rows,
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
+    out_path = _save(
+        "reason_code_matcher",
+        version,
+        {
+            "prompt": "reason_code_matcher",
+            "version": version,
+            "accuracy": acc,
+            "correct": correct,
+            "total": n,
+            "input_tokens": in_tokens,
+            "output_tokens": out_tokens,
+            "rows": rows,
+        },
     )
-    print(f"\nResults saved to {out_path}")
+    print(f"Results saved to {out_path}")
+
+
+def eval_evidence(cases: list[EvalCase], rules: list[ReasonCodeRule]) -> None:
+    print("=== evidence_matcher ===")
+    version = load_prompt("evidence_matcher").version
+
+    rows: list[dict[str, object]] = []
+    total_pts = status_correct = 0
+    crit_total = crit_correct = 0
+    tp = fp = fn = 0
+    confusion: dict[str, int] = defaultdict(int)
+    in_tokens = out_tokens = 0
+
+    for case in cases:
+        # Feed the GOLD reason code so Prompt 2 is measured in isolation.
+        checklist = build_requirement_checklist(case.labels.reason_code, rules)
+        critical_ids = set(checklist.critical_requirement_ids)
+        result = match_evidence_to_requirements(
+            checklist, case.evidence, case.advocate_for, case.dispute.claim_text
+        )
+        in_tokens += result.input_tokens
+        out_tokens += result.output_tokens
+        preds = {r.requirement_id: r for r in result.output.results}
+
+        gold_points = case.labels.contested_points
+        case_correct = 0
+        crit_marks: list[str] = []
+        for req_id, gold in gold_points.items():
+            total_pts += 1
+            pred = preds.get(req_id)
+            gold_status = gold.status.value
+            pred_status = pred.status.value if pred else "<missing>"
+            ok = pred is not None and pred.status == gold.status
+            status_correct += int(ok)
+            case_correct += int(ok)
+            confusion[f"{gold_status}->{pred_status}"] += 1
+            if req_id in critical_ids:
+                crit_total += 1
+                crit_correct += int(ok)
+                crit_marks.append("ok" if ok else f"{gold_status}!={pred_status}")
+            gold_ev = set(gold.satisfied_by)
+            pred_ev = set(pred.satisfied_by) if pred else set()
+            tp += len(gold_ev & pred_ev)
+            fp += len(pred_ev - gold_ev)
+            fn += len(gold_ev - pred_ev)
+
+        n_pts = len(gold_points)
+        rows.append(
+            {
+                "case_id": case.case_id,
+                "difficulty": case.difficulty.value,
+                "points": n_pts,
+                "status_correct": case_correct,
+                "critical": ",".join(crit_marks),
+            }
+        )
+        crit_str = ",".join(crit_marks) or "-"
+        print(f"[{case_correct}/{n_pts}] {case.case_id:30} crit={crit_str}")
+
+    status_acc = status_correct / total_pts if total_pts else 0.0
+    crit_acc = crit_correct / crit_total if crit_total else 0.0
+    precision = tp / (tp + fp) if (tp + fp) else 0.0
+    recall = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
+
+    print()
+    print(f"Status accuracy:          {status_correct}/{total_pts} = {status_acc:.1%}")
+    print(f"Critical-point accuracy:  {crit_correct}/{crit_total} = {crit_acc:.1%}")
+    print(
+        f"Evidence citation:        P={precision:.2f} R={recall:.2f} F1={f1:.2f} "
+        f"(tp={tp} fp={fp} fn={fn})"
+    )
+    print("Status confusion (gold->pred), mismatches only:")
+    for key in sorted(confusion):
+        gold_s, pred_s = key.split("->")
+        if gold_s != pred_s:
+            print(f"  {key:40} {confusion[key]}")
+    print(f"Tokens: {in_tokens} in / {out_tokens} out")
+
+    out_path = _save(
+        "evidence_matcher",
+        version,
+        {
+            "prompt": "evidence_matcher",
+            "version": version,
+            "status_accuracy": status_acc,
+            "status_correct": status_correct,
+            "total_points": total_pts,
+            "critical_accuracy": crit_acc,
+            "critical_correct": crit_correct,
+            "critical_total": crit_total,
+            "citation_precision": precision,
+            "citation_recall": recall,
+            "citation_f1": f1,
+            "confusion": dict(confusion),
+            "input_tokens": in_tokens,
+            "output_tokens": out_tokens,
+            "rows": rows,
+        },
+    )
+    print(f"Results saved to {out_path}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run interleaved prompt evals.")
+    parser.add_argument(
+        "which",
+        nargs="?",
+        default="all",
+        choices=["reason_code", "evidence", "all"],
+        help="Which eval to run (default: all).",
+    )
+    args = parser.parse_args()
+
+    rules = load_rules()
+    cases = load_cases()
+
+    if args.which in ("reason_code", "all"):
+        eval_reason_code(cases, rules)
+    if args.which == "all":
+        print()
+    if args.which in ("evidence", "all"):
+        eval_evidence(cases, rules)
 
 
 if __name__ == "__main__":

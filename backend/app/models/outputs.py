@@ -32,6 +32,13 @@ class RequirementResult(BaseModel):
     requirement_id: str
     status: PointStatus
     satisfied_by: list[str] = Field(default_factory=list)
+    reasoning: str | None = None
+
+
+class EvidenceAssessment(BaseModel):
+    """One RequirementResult per requirement on the checklist."""
+
+    results: list[RequirementResult] = Field(default_factory=list)
 
 
 class FaithfulnessResult(BaseModel):

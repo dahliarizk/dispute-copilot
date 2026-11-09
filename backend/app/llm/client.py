@@ -59,13 +59,21 @@ def call[T: BaseModel](prompt: LoadedPrompt, output_model: type[T]) -> LLMResult
     )
 
     output: T | None = None
+    text_parts: list[str] = []
     for block in parsed.content:
         candidate = getattr(block, "parsed_output", None)
         if candidate is not None:
             output = candidate
             break
+        text = getattr(block, "text", None)
+        if text:
+            text_parts.append(text)
     if output is None:
-        raise RuntimeError("Model returned no parsed output")
+        stop = getattr(parsed, "stop_reason", "unknown")
+        snippet = " ".join(text_parts)[:500]
+        raise RuntimeError(
+            f"Model returned no parsed output (stop_reason={stop}). Raw text: {snippet!r}"
+        )
 
     return LLMResult(
         output=output,
