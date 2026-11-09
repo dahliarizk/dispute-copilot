@@ -8,6 +8,7 @@ from app.models.enums import (
 from app.models.evals import CaseLabels, EvalCase, PointLabel
 from app.models.inputs import Amount, Dispute, DisputeInput, Evidence
 from app.models.outputs import (
+    DecisionOutcome,
     EvidenceAssessment,
     FaithfulnessResult,
     ReasonCodeMatch,
@@ -31,6 +32,7 @@ __all__ = [
     "Requirement",
     "ReasonCodeMatch",
     "RequirementResult",
+    "DecisionOutcome",
     "EvidenceAssessment",
     "FaithfulnessResult",
     "Representment",

@@ -41,6 +41,14 @@ class EvidenceAssessment(BaseModel):
     results: list[RequirementResult] = Field(default_factory=list)
 
 
+class DecisionOutcome(BaseModel):
+    """The deterministic fight / insufficient / accept call, with its rationale."""
+
+    decision: Decision
+    rationale: str
+    critical_findings: list[RequirementResult] = Field(default_factory=list)
+
+
 class FaithfulnessResult(BaseModel):
     passed: bool
     unsupported_claims: list[str] = Field(default_factory=list)

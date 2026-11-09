@@ -8,7 +8,12 @@ from pathlib import Path
 # Make the backend root importable when this script is run from a subdirectory.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.models import EvalCase, ReasonCodeRule  # noqa: E402
+from app.models import (  # noqa: E402
+    EvalCase,
+    ReasonCodeRule,
+    RequirementResult,
+)
+from app.pipeline.decision import decide_outcome  # noqa: E402
 from app.pipeline.evidence import match_evidence_to_requirements  # noqa: E402
 from app.pipeline.reason_code import match_reason_code  # noqa: E402
 from app.pipeline.requirements import build_requirement_checklist  # noqa: E402
@@ -197,13 +202,73 @@ def eval_evidence(cases: list[EvalCase], rules: list[ReasonCodeRule]) -> None:
     print(f"Results saved to {out_path}")
 
 
+def eval_decision(cases: list[EvalCase], rules: list[ReasonCodeRule]) -> None:
+    """Deterministic: feed the gold labels through decide_outcome (no model call)."""
+    print("=== decision (deterministic) ===")
+
+    rows: list[dict[str, object]] = []
+    correct = 0
+    confusion: dict[str, int] = defaultdict(int)
+
+    for case in cases:
+        checklist = build_requirement_checklist(case.labels.reason_code, rules)
+        results = [
+            RequirementResult(
+                requirement_id=rid,
+                status=lbl.status,
+                satisfied_by=lbl.satisfied_by,
+            )
+            for rid, lbl in case.labels.contested_points.items()
+        ]
+        outcome = decide_outcome(case.advocate_for, checklist, results)
+        pred = outcome.decision.value
+        gold = case.labels.decision.value
+        ok = pred == gold
+        correct += int(ok)
+        confusion[f"{gold}->{pred}"] += 1
+        rows.append(
+            {
+                "case_id": case.case_id,
+                "gold": gold,
+                "pred": pred,
+                "correct": ok,
+                "rationale": outcome.rationale,
+            }
+        )
+        mark = "OK" if ok else "XX"
+        print(f"[{mark}] {case.case_id:30} gold={gold:12} pred={pred:12}")
+
+    n = len(cases)
+    acc = correct / n if n else 0.0
+    print()
+    print(f"Decision accuracy: {correct}/{n} = {acc:.1%}")
+    for key in sorted(confusion):
+        g, pr = key.split("->")
+        if g != pr:
+            print(f"  mismatch {key:30} {confusion[key]}")
+
+    out_path = _save(
+        "decision",
+        "deterministic",
+        {
+            "prompt": "decision",
+            "accuracy": acc,
+            "correct": correct,
+            "total": n,
+            "confusion": dict(confusion),
+            "rows": rows,
+        },
+    )
+    print(f"Results saved to {out_path}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run interleaved prompt evals.")
     parser.add_argument(
         "which",
         nargs="?",
         default="all",
-        choices=["reason_code", "evidence", "all"],
+        choices=["reason_code", "evidence", "decision", "all"],
         help="Which eval to run (default: all).",
     )
     args = parser.parse_args()
@@ -213,10 +278,14 @@ def main() -> None:
 
     if args.which in ("reason_code", "all"):
         eval_reason_code(cases, rules)
-    if args.which == "all":
-        print()
+        if args.which == "all":
+            print()
     if args.which in ("evidence", "all"):
         eval_evidence(cases, rules)
+        if args.which == "all":
+            print()
+    if args.which in ("decision", "all"):
+        eval_decision(cases, rules)
 
 
 if __name__ == "__main__":
