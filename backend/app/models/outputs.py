@@ -1,12 +1,31 @@
 from pydantic import BaseModel, Field
 
 from app.models.enums import Decision, PointStatus
+from app.models.rules import Requirement
 
 
 class ReasonCodeMatch(BaseModel):
     matched_code: str
     confidence: float
     reasoning: str | None = None
+
+
+class RequirementChecklist(BaseModel):
+    """The deterministic set of requirements to satisfy for a matched code.
+
+    Produced by looking the matched reason code up in the rules; the code
+    fully determines which network requirements apply, so this is a plain
+    lookup with no model call.
+    """
+
+    code: str
+    title: str
+    response_deadline_days: int
+    requirements: list[Requirement]
+
+    @property
+    def critical_requirement_ids(self) -> list[str]:
+        return [r.id for r in self.requirements if r.critical]
 
 
 class RequirementResult(BaseModel):

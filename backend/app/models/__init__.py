@@ -11,6 +11,7 @@ from app.models.outputs import (
     FaithfulnessResult,
     ReasonCodeMatch,
     Representment,
+    RequirementChecklist,
     RequirementResult,
 )
 from app.models.rules import ReasonCodeRule, Requirement
@@ -31,6 +32,7 @@ __all__ = [
     "RequirementResult",
     "FaithfulnessResult",
     "Representment",
+    "RequirementChecklist",
     "CaseLabels",
     "EvalCase",
     "PointLabel",
