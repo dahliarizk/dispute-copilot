@@ -8,7 +8,7 @@ from app.models import (
 from app.models.outputs import DecisionOutcome
 
 
-def _side(status: PointStatus, advocate_for: AdvocateParty) -> str:
+def side_of(status: PointStatus, advocate_for: AdvocateParty) -> str:
     """Classify a status relative to the advocate.
 
     Returns 'advocate' (affirmatively for our side), 'opponent' (affirmatively
@@ -48,7 +48,7 @@ def decide_outcome(
             missing.append(cid)
             continue
         findings.append(res)
-        sides.append(_side(res.status, advocate_for))
+        sides.append(side_of(res.status, advocate_for))
 
     ids = ", ".join(checklist.critical_requirement_ids) or "(none)"
 

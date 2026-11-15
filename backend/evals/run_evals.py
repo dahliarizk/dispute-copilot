@@ -14,6 +14,7 @@ from app.models import (  # noqa: E402
     RequirementResult,
 )
 from app.pipeline.decision import decide_outcome  # noqa: E402
+from app.pipeline.draft import generate_draft  # noqa: E402
 from app.pipeline.evidence import match_evidence_to_requirements  # noqa: E402
 from app.pipeline.reason_code import match_reason_code  # noqa: E402
 from app.pipeline.requirements import build_requirement_checklist  # noqa: E402
@@ -262,13 +263,97 @@ def eval_decision(cases: list[EvalCase], rules: list[ReasonCodeRule]) -> None:
     print(f"Results saved to {out_path}")
 
 
+def eval_draft(cases: list[EvalCase], rules: list[ReasonCodeRule]) -> None:
+    """Generate each case's branch-appropriate draft; structural checks only.
+
+    Full quality is gated by the faithfulness checker (Prompt 4); here we only
+    verify the draft invents no evidence ids and is non-empty.
+    """
+    print("=== drafts (structural) ===")
+
+    rows: list[dict[str, object]] = []
+    fabricated_total = 0
+    empty_bodies = 0
+    truncated_total = 0
+    in_tokens = out_tokens = 0
+
+    for case in cases:
+        checklist = build_requirement_checklist(case.labels.reason_code, rules)
+        results = [
+            RequirementResult(
+                requirement_id=rid,
+                status=lbl.status,
+                satisfied_by=lbl.satisfied_by,
+            )
+            for rid, lbl in case.labels.contested_points.items()
+        ]
+        outcome = decide_outcome(case.advocate_for, checklist, results)
+        draft = generate_draft(
+            case.advocate_for,
+            checklist,
+            results,
+            outcome,
+            case.dispute.claim_text,
+            case.evidence,
+        )
+        in_tokens += draft.input_tokens
+        out_tokens += draft.output_tokens
+
+        body = draft.output.body
+        cited = draft.output.cited_evidence
+        existing = {e.evidence_id for e in case.evidence}
+        fabricated = [c for c in cited if c not in existing]
+        fabricated_total += len(fabricated)
+        empty = not body.strip()
+        empty_bodies += int(empty)
+        truncated = draft.stop_reason == "max_tokens"
+        truncated_total += int(truncated)
+
+        rows.append(
+            {
+                "case_id": case.case_id,
+                "decision": outcome.decision.value,
+                "body_chars": len(body),
+                "cited": len(cited),
+                "fabricated": fabricated,
+            }
+        )
+        mark = "XX" if (fabricated or empty or truncated) else "OK"
+        print(
+            f"[{mark}] {case.case_id:30} {outcome.decision.value:12} "
+            f"body={len(body):5}c cited={len(cited)} fab={len(fabricated)} "
+            f"trunc={'Y' if truncated else '-'}"
+        )
+
+    print()
+    print(f"Fabricated evidence ids: {fabricated_total} (want 0)")
+    print(f"Empty bodies: {empty_bodies} (want 0)")
+    print(f"Truncated (hit max_tokens): {truncated_total} (want 0)")
+    print(f"Tokens: {in_tokens} in / {out_tokens} out")
+
+    out_path = _save(
+        "drafts",
+        "structural",
+        {
+            "prompt": "drafts",
+            "fabricated_total": fabricated_total,
+            "empty_bodies": empty_bodies,
+            "truncated_total": truncated_total,
+            "input_tokens": in_tokens,
+            "output_tokens": out_tokens,
+            "rows": rows,
+        },
+    )
+    print(f"Results saved to {out_path}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run interleaved prompt evals.")
     parser.add_argument(
         "which",
         nargs="?",
         default="all",
-        choices=["reason_code", "evidence", "decision", "all"],
+        choices=["reason_code", "evidence", "decision", "draft", "all"],
         help="Which eval to run (default: all).",
     )
     args = parser.parse_args()
@@ -286,6 +371,10 @@ def main() -> None:
             print()
     if args.which in ("decision", "all"):
         eval_decision(cases, rules)
+        if args.which == "all":
+            print()
+    if args.which in ("draft", "all"):
+        eval_draft(cases, rules)
 
 
 if __name__ == "__main__":

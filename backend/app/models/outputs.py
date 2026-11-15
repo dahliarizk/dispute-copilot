@@ -49,6 +49,13 @@ class DecisionOutcome(BaseModel):
     critical_findings: list[RequirementResult] = Field(default_factory=list)
 
 
+class DraftLetter(BaseModel):
+    """A generated draft (representment, gaps worksheet, or accept explanation)."""
+
+    body: str
+    cited_evidence: list[str] = Field(default_factory=list)
+
+
 class FaithfulnessResult(BaseModel):
     passed: bool
     unsupported_claims: list[str] = Field(default_factory=list)

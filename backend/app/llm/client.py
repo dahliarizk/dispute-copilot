@@ -17,6 +17,7 @@ class LLMResult[T: BaseModel]:
     model: str
     input_tokens: int
     output_tokens: int
+    stop_reason: str | None = None
 
 
 def _render_examples(examples: list[dict[str, Any]]) -> str:
@@ -80,4 +81,48 @@ def call[T: BaseModel](prompt: LoadedPrompt, output_model: type[T]) -> LLMResult
         model=prompt.model,
         input_tokens=parsed.usage.input_tokens,
         output_tokens=parsed.usage.output_tokens,
+        stop_reason=getattr(parsed, "stop_reason", None),
+    )
+
+
+@dataclass(frozen=True)
+class TextResult:
+    """The plain-text output of one LLM call, plus token usage."""
+
+    text: str
+    model: str
+    input_tokens: int
+    output_tokens: int
+    stop_reason: str | None = None
+
+
+def call_text(prompt: LoadedPrompt, *, retry_on_truncation: bool = True) -> TextResult:
+    """Call the bundle's model for free-form text (no structured parsing).
+
+    Used for long generative output (drafts) where forcing the text through a
+    JSON structured-output field would be fragile to truncation and escaping.
+    A truncated generation (stop_reason == "max_tokens") is retried once: a
+    fresh sample rarely repeats the same degenerate loop.
+    """
+    client = _client()
+    user_content = _render_examples(prompt.examples) + prompt.user
+    max_tokens = int(prompt.config.get("max_tokens", 1024))
+
+    message = client.messages.create(
+        model=prompt.model,
+        max_tokens=max_tokens,
+        system=prompt.system,
+        messages=[{"role": "user", "content": user_content}],
+    )
+    stop_reason = getattr(message, "stop_reason", None)
+    if stop_reason == "max_tokens" and retry_on_truncation:
+        return call_text(prompt, retry_on_truncation=False)
+
+    text = "".join(getattr(block, "text", "") for block in message.content)
+    return TextResult(
+        text=text,
+        model=prompt.model,
+        input_tokens=message.usage.input_tokens,
+        output_tokens=message.usage.output_tokens,
+        stop_reason=stop_reason,
     )
