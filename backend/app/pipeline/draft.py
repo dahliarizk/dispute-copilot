@@ -32,7 +32,12 @@ def _supported_points(
             continue
         cited = [evidence_by_id[e] for e in res.satisfied_by if e in evidence_by_id]
         ev_str = "; ".join(_evidence_line(e) for e in cited) or "(no evidence cited)"
-        lines.append(f"- {req.description}\n  evidence: {ev_str}")
+        fact = res.reasoning or "The evidence below supports the represented party."
+        lines.append(
+            f"- For the represented party: {fact}\n"
+            f"  (requirement {req.id}, merchant-side wording: {req.description})\n"
+            f"  evidence: {ev_str}"
+        )
     return "\n".join(lines) or "(none)"
 
 
@@ -74,7 +79,12 @@ def _decisive_points(
         req = req_by_id[cid]
         cited = [evidence_by_id[e] for e in res.satisfied_by if e in evidence_by_id]
         ev_str = "; ".join(_evidence_line(e) for e in cited) or "(no evidence cited)"
-        lines.append(f"- {req.description}\n  evidence: {ev_str}")
+        fact = res.reasoning or "The evidence below establishes this point for the other side."
+        lines.append(
+            f"- Established for the other side, against the represented party: {fact}\n"
+            f"  (requirement {req.id}, merchant-side wording: {req.description})\n"
+            f"  evidence: {ev_str}"
+        )
     return "\n".join(lines) or "(none)"
 
 
