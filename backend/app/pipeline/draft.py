@@ -106,6 +106,7 @@ def generate_draft(
     unresolved or decisive points), never a point the evidence does not support.
     """
     evidence_by_id = {e.evidence_id: e for e in evidence}
+    evidence_summary = "\n".join(_evidence_line(e) for e in evidence) or "(no evidence on file)"
     common = {
         "advocate_for": advocate_for.value,
         "code": checklist.code,
@@ -124,6 +125,7 @@ def generate_draft(
         bundle = "gaps_worksheet"
         variables = {
             **common,
+            "evidence_summary": evidence_summary,
             "supported_points": _supported_points(advocate_for, checklist, results, evidence_by_id),
             "missing_points": _missing_points(advocate_for, checklist, results),
         }
@@ -131,6 +133,7 @@ def generate_draft(
         bundle = "accept_explanation"
         variables = {
             **common,
+            "evidence_summary": evidence_summary,
             "decisive_points": _decisive_points(advocate_for, checklist, results, evidence_by_id),
         }
 

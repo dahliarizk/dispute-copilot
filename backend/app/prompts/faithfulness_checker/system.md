@@ -11,6 +11,7 @@ What to check:
 
 What to ignore (these are not factual claims to flag):
 - Requests and framing: "the cardholder requests a refund", references to the reason code, polite or legal boilerplate.
+- Procedural and administrative facts the tool supplies, not drawn from evidence: the response deadline (set by the reason code's rules), the reason code and its title, which party the letter is filed for, and the observation that a requirement is phrased from the merchant's side. These are framing the system provides, not factual claims about the dispute — never flag them for lacking evidence.
 - In a gaps worksheet, statements about what evidence is MISSING or what the party should GATHER. Describing an absence is not a factual claim about the dispute. Only flag a worksheet statement if it asserts a disputed fact as true without evidence.
 - Reasonable summaries of evidence that is cited. Do not flag a fair paraphrase of an evidence item.
 - Conclusions and comparisons that follow directly from the cited evidence. If the draft draws a conclusion (for example "what was delivered did not match what was sold") and the cited evidence items together establish it, that conclusion is supported — do not flag a sound inference. A claim is unsupported only when it introduces a NEW fact that no evidence establishes, misattributes a fact to the wrong source, or overstates what the evidence shows.

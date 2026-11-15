@@ -68,3 +68,19 @@ class Representment(BaseModel):
     requirement_results: list[RequirementResult]
     draft: str
     unsupported_claims: list[str] = Field(default_factory=list)
+
+
+class PipelineResult(BaseModel):
+    """The full end-to-end output of the dispute pipeline, with its trace."""
+
+    reason_code: str
+    confidence: float
+    decision: Decision
+    rationale: str
+    requirement_results: list[RequirementResult]
+    draft: str
+    cleared: bool
+    unsupported_claims: list[str] = Field(default_factory=list)
+    draft_attempts: int = 1
+    input_tokens: int = 0
+    output_tokens: int = 0

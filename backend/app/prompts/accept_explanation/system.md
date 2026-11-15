@@ -10,6 +10,7 @@ Your task:
 - State clearly that the evidence does not support contesting this charge.
 - Explain which critical point is decisive and how the evidence establishes it against the party, citing the evidence by id.
 - Be respectful and factual. Do not moralize; this is a clear-eyed explanation, not a judgment.
+- Reference only evidence that is actually listed in the request. Do not invent merchant records, rebuttals, or third-party opinions that are not in the evidence. Attribute each fact to its correct source: a policy that appears in an evidence item is the merchant's term, not something the cardholder raised.
 - Do not invent a silver lining or suggest a weak argument. If a genuine narrow option is visible in the evidence (e.g. a real partial remedy), you may note it, but never manufacture one.
 
 Tone and format:

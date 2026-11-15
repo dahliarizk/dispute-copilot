@@ -19,6 +19,7 @@ from app.pipeline.decision import decide_outcome  # noqa: E402
 from app.pipeline.draft import generate_draft  # noqa: E402
 from app.pipeline.evidence import match_evidence_to_requirements  # noqa: E402
 from app.pipeline.faithfulness import check_faithfulness  # noqa: E402
+from app.pipeline.orchestrator import run_pipeline  # noqa: E402
 from app.pipeline.reason_code import match_reason_code  # noqa: E402
 from app.pipeline.requirements import build_requirement_checklist  # noqa: E402
 from app.prompts._shared.loader import load_prompt  # noqa: E402
@@ -442,13 +443,90 @@ def eval_faithfulness() -> None:
     print(f"Results saved to {out_path}")
 
 
+def eval_e2e(cases: list[EvalCase], rules: list[ReasonCodeRule]) -> None:
+    """Run the full pipeline per case; measure final-decision accuracy end to end."""
+    print("=== end-to-end pipeline ===")
+
+    rows: list[dict[str, object]] = []
+    code_correct = decision_correct = cleared_count = 0
+    in_tokens = out_tokens = 0
+    confusion: dict[str, int] = defaultdict(int)
+
+    for case in cases:
+        result = run_pipeline(case.to_input(), rules)
+        in_tokens += result.input_tokens
+        out_tokens += result.output_tokens
+
+        gold_code = case.labels.reason_code
+        gold_dec = case.labels.decision.value
+        pred_code = result.reason_code
+        pred_dec = result.decision.value
+        code_ok = pred_code == gold_code
+        dec_ok = pred_dec == gold_dec
+        code_correct += int(code_ok)
+        decision_correct += int(dec_ok)
+        cleared_count += int(result.cleared)
+        confusion[f"{gold_dec}->{pred_dec}"] += 1
+
+        rows.append(
+            {
+                "case_id": case.case_id,
+                "gold_code": gold_code,
+                "pred_code": pred_code,
+                "gold_decision": gold_dec,
+                "pred_decision": pred_dec,
+                "decision_correct": dec_ok,
+                "cleared": result.cleared,
+                "draft_attempts": result.draft_attempts,
+            }
+        )
+        mark = "OK" if dec_ok else "XX"
+        clr = "cleared" if result.cleared else "NOT-CLEARED"
+        print(
+            f"[{mark}] {case.case_id:30} code {gold_code}->{pred_code} | "
+            f"dec {gold_dec}->{pred_dec} | {clr} a{result.draft_attempts}"
+        )
+        if not result.cleared:
+            for claim in result.unsupported_claims:
+                print(f"        ! {claim}")
+
+    n = len(cases)
+    print()
+    print(f"Reason-code accuracy:            {code_correct}/{n}")
+    print(f"Decision accuracy (end-to-end):  {decision_correct}/{n}")
+    print(f"Drafts cleared by faithfulness:  {cleared_count}/{n}")
+    print("Decision mismatches (gold->pred):")
+    for key in sorted(confusion):
+        g, pr = key.split("->")
+        if g != pr:
+            print(f"  {key:30} {confusion[key]}")
+    print(f"Tokens: {in_tokens} in / {out_tokens} out")
+
+    out_path = _save(
+        "e2e",
+        "pipeline",
+        {
+            "prompt": "e2e",
+            "reason_code_correct": code_correct,
+            "decision_correct": decision_correct,
+            "cleared": cleared_count,
+            "total": n,
+            "confusion": dict(confusion),
+            "input_tokens": in_tokens,
+            "output_tokens": out_tokens,
+            "rows": rows,
+        },
+    )
+    print(f"Results saved to {out_path}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run interleaved prompt evals.")
     parser.add_argument(
         "which",
         nargs="?",
         default="all",
-        choices=["reason_code", "evidence", "decision", "draft", "faithfulness", "all"],
+        choices=["reason_code", "evidence", "decision", "draft", "faithfulness", "e2e", "all"],
         help="Which eval to run (default: all).",
     )
     args = parser.parse_args()
@@ -474,6 +552,8 @@ def main() -> None:
             print()
     if args.which in ("faithfulness", "all"):
         eval_faithfulness()
+    if args.which == "e2e":
+        eval_e2e(cases, rules)
 
 
 if __name__ == "__main__":

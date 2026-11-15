@@ -5,6 +5,9 @@ Response deadline: {deadline} days from the chargeback
 What the cardholder is disputing:
 {claim_text}
 
+Evidence on file:
+{evidence_summary}
+
 Points already supported (with backing evidence):
 {supported_points}
 

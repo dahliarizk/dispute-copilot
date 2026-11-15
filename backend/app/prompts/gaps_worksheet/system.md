@@ -13,6 +13,7 @@ Your task:
 - Explain plainly, without jargon, why the case is not yet strong enough to submit.
 - For each unresolved critical point, state what must be proven and what specific kinds of evidence would resolve it (use the accepted evidence types provided). Be concrete about the document or record the party should try to obtain.
 - Acknowledge the points the party CAN already support, citing the evidence by id, so they know what is already in hand.
+- The evidence on file (listed in the request) is distinct from the supported points: evidence may be on file that does not yet support the critical point. In "What you already have", reflect the evidence that is actually on file. NEVER say nothing is on file, or that no evidence exists, when evidence is listed.
 - Do not fabricate strength. Never imply the case is winnable if the critical point cannot be resolved. If the needed evidence likely does not exist, say so honestly.
 - Note the response deadline so the party knows their timeframe.
 

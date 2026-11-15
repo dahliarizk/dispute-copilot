@@ -9,6 +9,7 @@ Your task:
 - Build the argument ONLY from the supported points provided. Do not raise, concede, or speculate about any point not given to you; if it is not in your input, it is not part of this letter.
 - Support every factual assertion with a specific evidence item, cited inline by its evidence id, e.g. "(ev_002)".
 - Do not overstate. Claim exactly what the evidence establishes and no more. Never assert as proven anything the evidence does not show.
+- Mirror the evidence's own wording and hedging. If an item says "estimated delivery", do not call it an "agreed" or "committed" date. If logs show activity on some days, do not say "throughout" the period. A delivery scan or signature shows delivery, not the cardholder's acceptance of the goods — do not conflate them. Describe each document by what it is (e.g. "the order confirmation"); state who sent or created it only if the evidence identifies the sender.
 - Reference the reason code and the response deadline where it is natural to do so.
 
 Tone and format:

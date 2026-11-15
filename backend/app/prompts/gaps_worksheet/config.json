@@ -1,5 +1,5 @@
 {
   "model": "claude-haiku-5-5",
   "max_tokens": 4096,
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

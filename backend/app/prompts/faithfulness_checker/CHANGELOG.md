@@ -1,5 +1,9 @@
 # faithfulness_checker changelog
 
+## 0.3.0
+- Exempt tool-supplied procedural metadata (response deadline, reason code, filing party,
+  requirement framing) from faithfulness checks; these are not evidentiary claims.
+
 ## 0.2.0
 - Permit sound inferences: a conclusion that follows directly from cited evidence is supported,
   not an unsupported claim. Flag only new facts, misattributions, or overstatements.
