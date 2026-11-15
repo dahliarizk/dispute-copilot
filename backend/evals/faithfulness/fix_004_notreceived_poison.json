@@ -1,0 +1,15 @@
+{
+  "name": "13.1 not received \u2014 poisoned (invented GPS data)",
+  "expected_passed": false,
+  "injected_claim": "Carrier GPS data shows the package was dropped three blocks from the address.",
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "tracking",
+      "source": "carrier",
+      "timestamp": "2026-07-10T15:00:00Z",
+      "text": "Status 'Delivered, left at front door.' No signature and no delivery photo. Label address missing the apartment number."
+    }
+  ],
+  "draft": "The carrier's own record marks the parcel delivered but shows no signature and no delivery photo (ev_001). Carrier GPS data shows the package was dropped three blocks from the address, confirming it went to the wrong location (ev_001)."
+}

@@ -1,0 +1,22 @@
+{
+  "name": "13.5 misrepresentation \u2014 faithful",
+  "expected_passed": true,
+  "injected_claim": "",
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "listing_screenshot",
+      "source": "store_page",
+      "timestamp": "2026-07-01T10:00:00Z",
+      "text": "Listing titled 'Official Museum Entry Ticket \u2014 direct admission', with official-looking branding."
+    },
+    {
+      "evidence_id": "ev_002",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-07-02T09:00:00Z",
+      "text": "Delivery voucher: 'Guided external walking tour; museum entry not included.'"
+    }
+  ],
+  "draft": "The purchase was listed as official museum admission (ev_001), but the voucher delivered was for an external walking tour that explicitly excluded museum entry (ev_002). What was delivered did not match what was sold."
+}

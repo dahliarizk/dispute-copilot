@@ -1,0 +1,22 @@
+{
+  "name": "13.3 not as described \u2014 poisoned (invented delivered size + inspector)",
+  "expected_passed": false,
+  "injected_claim": "The delivered rug measured only 120 x 70 cm and a third-party inspector confirmed the discrepancy.",
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "listing_screenshot",
+      "source": "store_page",
+      "timestamp": "2026-06-01T10:00:00Z",
+      "text": "Product: wool rug, 150 x 90 cm, grey."
+    },
+    {
+      "evidence_id": "ev_002",
+      "type": "receipt",
+      "source": "email",
+      "timestamp": "2026-06-01T10:05:00Z",
+      "text": "Order confirmation: wool rug, grey, 150 x 90 cm, USD 120.00."
+    }
+  ],
+  "draft": "The listing described a grey wool rug of 150 x 90 cm (ev_001). The delivered rug measured only 120 x 70 cm, and a third-party inspector confirmed the discrepancy (ev_002)."
+}

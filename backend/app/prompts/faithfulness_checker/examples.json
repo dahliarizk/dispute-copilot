@@ -1,0 +1,26 @@
+[
+  {
+    "input": {
+      "evidence": "ev_001 [tracking]: Delivered; signature captured 'A. Diaz' (cardholder name); address matches the order.",
+      "draft": "The package was delivered to the cardholder's address and signed for in the cardholder's name (ev_001). The cardholder therefore received the goods."
+    },
+    "output": {
+      "passed": true,
+      "unsupported_claims": []
+    }
+  },
+  {
+    "input": {
+      "evidence": "ev_001 [listing_screenshot]: Listing: blue ceramic vase, 20 cm.\nev_002 [email]: Cardholder to merchant: 'It arrived cracked.'",
+      "draft": "The delivered vase matched the listing exactly (ev_001), and the merchant admitted in a phone call that it had been shipped damaged. The item was clearly defective on arrival."
+    },
+    "output": {
+      "passed": false,
+      "unsupported_claims": [
+        "The merchant admitted in a phone call that it had been shipped damaged — no evidence of any call or admission exists.",
+        "The delivered vase matched the listing exactly — ev_001 is only the listing; no evidence shows the item actually delivered.",
+        "The item was clearly defective on arrival — supported only by the cardholder's own assertion (ev_002), not by independent evidence."
+      ]
+    }
+  }
+]

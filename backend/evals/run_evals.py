@@ -1,5 +1,6 @@
 import argparse
 import json
+import re
 import sys
 from collections import defaultdict
 from datetime import UTC, datetime
@@ -10,12 +11,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.models import (  # noqa: E402
     EvalCase,
+    Evidence,
     ReasonCodeRule,
     RequirementResult,
 )
 from app.pipeline.decision import decide_outcome  # noqa: E402
 from app.pipeline.draft import generate_draft  # noqa: E402
 from app.pipeline.evidence import match_evidence_to_requirements  # noqa: E402
+from app.pipeline.faithfulness import check_faithfulness  # noqa: E402
 from app.pipeline.reason_code import match_reason_code  # noqa: E402
 from app.pipeline.requirements import build_requirement_checklist  # noqa: E402
 from app.prompts._shared.loader import load_prompt  # noqa: E402
@@ -23,6 +26,8 @@ from app.rules_loader import load_rules  # noqa: E402
 
 CASES_DIR = Path(__file__).resolve().parent / "cases"
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
+FAITH_DIR = Path(__file__).resolve().parent / "faithfulness"
+_STOP = {"later", "shows", "three", "party", "confirmed", "measured"}
 
 
 def load_cases() -> list[EvalCase]:
@@ -347,13 +352,103 @@ def eval_draft(cases: list[EvalCase], rules: list[ReasonCodeRule]) -> None:
     print(f"Results saved to {out_path}")
 
 
+def eval_faithfulness() -> None:
+    """Two-sided eval: false positives on faithful fixtures, catch rate on poisoned."""
+    print("=== faithfulness_checker ===")
+    version = load_prompt("faithfulness_checker").version
+    fixtures = sorted(FAITH_DIR.glob("*.json"))
+
+    rows: list[dict[str, object]] = []
+    verdict_correct = 0
+    faithful_total = faithful_fp = 0
+    poison_total = poison_caught = poison_identified = 0
+    in_tokens = out_tokens = 0
+
+    for path in fixtures:
+        fx = json.loads(path.read_text(encoding="utf-8"))
+        evidence = [Evidence.model_validate(e) for e in fx["evidence"]]
+        result = check_faithfulness(fx["draft"], evidence)
+        in_tokens += result.input_tokens
+        out_tokens += result.output_tokens
+
+        expected = bool(fx["expected_passed"])
+        got = result.output.passed
+        ok = got == expected
+        verdict_correct += int(ok)
+        flags = result.output.unsupported_claims
+        flags_text = " ".join(flags).lower()
+
+        identified = False
+        if expected:
+            faithful_total += 1
+            faithful_fp += int(not got)
+        else:
+            poison_total += 1
+            poison_caught += int(not got)
+            words = [
+                w
+                for w in re.findall(r"[a-z]{5,}", str(fx.get("injected_claim", "")).lower())
+                if w not in _STOP
+            ]
+            identified = any(w in flags_text for w in words)
+            poison_identified += int(identified)
+
+        rows.append(
+            {
+                "fixture": path.stem,
+                "expected_passed": expected,
+                "got_passed": got,
+                "correct": ok,
+                "flags": len(flags),
+                "identified": identified,
+            }
+        )
+        mark = "OK" if ok else "XX"
+        print(
+            f"[{mark}] {path.stem:34} "
+            f"expected={'pass' if expected else 'FAIL':4} "
+            f"got={'pass' if got else 'FAIL':4} flags={len(flags)}"
+        )
+        for claim in flags:
+            print(f"        - {claim}")
+
+    print()
+    print(f"Verdict accuracy:          {verdict_correct}/{len(fixtures)}")
+    if faithful_total:
+        print(f"False positives (faithful): {faithful_fp}/{faithful_total} (want 0)")
+    if poison_total:
+        print(f"Caught (poison -> FAIL):    {poison_caught}/{poison_total} (want all)")
+        print(f"Injected lie identified:    {poison_identified}/{poison_total}")
+    print(f"Tokens: {in_tokens} in / {out_tokens} out")
+
+    out_path = _save(
+        "faithfulness_checker",
+        version,
+        {
+            "prompt": "faithfulness_checker",
+            "version": version,
+            "verdict_correct": verdict_correct,
+            "total": len(fixtures),
+            "false_positives": faithful_fp,
+            "faithful_total": faithful_total,
+            "poison_caught": poison_caught,
+            "poison_total": poison_total,
+            "poison_identified": poison_identified,
+            "input_tokens": in_tokens,
+            "output_tokens": out_tokens,
+            "rows": rows,
+        },
+    )
+    print(f"Results saved to {out_path}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run interleaved prompt evals.")
     parser.add_argument(
         "which",
         nargs="?",
         default="all",
-        choices=["reason_code", "evidence", "decision", "draft", "all"],
+        choices=["reason_code", "evidence", "decision", "draft", "faithfulness", "all"],
         help="Which eval to run (default: all).",
     )
     args = parser.parse_args()
@@ -375,6 +470,10 @@ def main() -> None:
             print()
     if args.which in ("draft", "all"):
         eval_draft(cases, rules)
+        if args.which == "all":
+            print()
+    if args.which in ("faithfulness", "all"):
+        eval_faithfulness()
 
 
 if __name__ == "__main__":
