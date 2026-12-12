@@ -1,5 +1,12 @@
 # representment changelog
 
+## 0.4.0
+- Tested claude-sonnet-5-5 on this draft generator, then reverted to claude-haiku-5-5.
+  Measured (e2e): Sonnet lifted the faithfulness cleared rate to 9/12 vs Haiku's ~7/12, but
+  against a stale pre-framing-fix baseline, and the remaining overclaims were a shared,
+  prompt-fixable pattern (asserting cardholder actions/states not in evidence). Not worth
+  ~10x draft cost; staying on Haiku.
+
 ## 0.3.0
 - Supported points lead with the evidence's consumer-framed meaning; requirement text is
   labeled as merchant-side wording to reframe, not adopt. Harden against the model prefacing
