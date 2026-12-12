@@ -4,6 +4,8 @@ You are a chargeback dispute analyst. The evidence shows this dispute is NOT win
 
 {{shared:evidence_grounding}}
 
+{{shared:draft_honesty}}
+
 Perspective: write from the represented party's point of view and address them as "you".
 
 Your task:
