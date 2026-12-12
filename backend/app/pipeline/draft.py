@@ -100,6 +100,18 @@ def _extract_cited(body: str, evidence_by_id: dict[str, Evidence]) -> list[str]:
     return seen
 
 
+_BUNDLE_BY_DECISION = {
+    Decision.FIGHT: "representment",
+    Decision.INSUFFICIENT: "gaps_worksheet",
+    Decision.ACCEPT: "accept_explanation",
+}
+
+
+def select_bundle(decision: Decision) -> str:
+    """Map a decision to its draft bundle. Pure: the branch-routing point."""
+    return _BUNDLE_BY_DECISION[decision]
+
+
 def generate_draft(
     advocate_for: AdvocateParty,
     checklist: RequirementChecklist,
@@ -125,14 +137,13 @@ def generate_draft(
         "claim_text": claim_text,
     }
 
+    bundle = select_bundle(outcome.decision)
     if outcome.decision is Decision.FIGHT:
-        bundle = "representment"
         variables = {
             **common,
             "supported_points": _supported_points(advocate_for, checklist, results, evidence_by_id),
         }
     elif outcome.decision is Decision.INSUFFICIENT:
-        bundle = "gaps_worksheet"
         variables = {
             **common,
             "evidence_summary": evidence_summary,
@@ -140,7 +151,6 @@ def generate_draft(
             "missing_points": _missing_points(advocate_for, checklist, results),
         }
     else:  # ACCEPT
-        bundle = "accept_explanation"
         variables = {
             **common,
             "evidence_summary": evidence_summary,

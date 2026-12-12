@@ -33,15 +33,19 @@ def _render_examples(examples: list[dict[str, Any]]) -> str:
     return "Examples:\n\n" + "\n\n".join(blocks) + "\n\n---\n\n"
 
 
+class LLMError(RuntimeError):
+    """An LLM call could not be completed: auth, connectivity, rate limit, or no usable output."""
+
+
 def _client() -> anthropic.Anthropic:
     if not settings.anthropic_api_key:
-        raise RuntimeError(
+        raise LLMError(
             "ANTHROPIC_API_KEY is not set. Add it to backend/.env before making LLM calls."
         )
     return anthropic.Anthropic(
         api_key=settings.anthropic_api_key,
-        max_retries=3,
-        timeout=60.0,
+        max_retries=settings.anthropic_max_retries,
+        timeout=settings.anthropic_timeout,
     )
 
 
@@ -51,13 +55,18 @@ def call[T: BaseModel](prompt: LoadedPrompt, output_model: type[T]) -> LLMResult
     user_content = _render_examples(prompt.examples) + prompt.user
     max_tokens = int(prompt.config.get("max_tokens", 1024))
 
-    parsed = client.messages.parse(
-        model=prompt.model,
-        max_tokens=max_tokens,
-        system=prompt.system,
-        messages=[{"role": "user", "content": user_content}],
-        output_format=output_model,
-    )
+    try:
+        parsed = client.messages.parse(
+            model=prompt.model,
+            max_tokens=max_tokens,
+            system=prompt.system,
+            messages=[{"role": "user", "content": user_content}],
+            output_format=output_model,
+        )
+    except anthropic.APIError as exc:
+        raise LLMError(
+            f"LLM call failed for bundle {prompt.bundle!r} (model {prompt.model!r}): {exc}"
+        ) from exc
 
     output: T | None = None
     text_parts: list[str] = []
@@ -72,8 +81,9 @@ def call[T: BaseModel](prompt: LoadedPrompt, output_model: type[T]) -> LLMResult
     if output is None:
         stop = getattr(parsed, "stop_reason", "unknown")
         snippet = " ".join(text_parts)[:500]
-        raise RuntimeError(
-            f"Model returned no parsed output (stop_reason={stop}). Raw text: {snippet!r}"
+        raise LLMError(
+            f"Model returned no parsed output for {prompt.bundle!r} "
+            f"(stop_reason={stop}). Raw text: {snippet!r}"
         )
 
     return LLMResult(
@@ -108,12 +118,17 @@ def call_text(prompt: LoadedPrompt, *, retry_on_truncation: bool = True) -> Text
     user_content = _render_examples(prompt.examples) + prompt.user
     max_tokens = int(prompt.config.get("max_tokens", 1024))
 
-    message = client.messages.create(
-        model=prompt.model,
-        max_tokens=max_tokens,
-        system=prompt.system,
-        messages=[{"role": "user", "content": user_content}],
-    )
+    try:
+        message = client.messages.create(
+            model=prompt.model,
+            max_tokens=max_tokens,
+            system=prompt.system,
+            messages=[{"role": "user", "content": user_content}],
+        )
+    except anthropic.APIError as exc:
+        raise LLMError(
+            f"LLM call failed for bundle {prompt.bundle!r} (model {prompt.model!r}): {exc}"
+        ) from exc
     stop_reason = getattr(message, "stop_reason", None)
     if stop_reason == "max_tokens" and retry_on_truncation:
         return call_text(prompt, retry_on_truncation=False)
