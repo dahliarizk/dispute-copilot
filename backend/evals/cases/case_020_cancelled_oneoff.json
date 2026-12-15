@@ -1,0 +1,73 @@
+{
+  "case_id": "case_020_cancelled_oneoff",
+  "advocate_for": "consumer",
+  "difficulty": "hard",
+  "dispute": {
+    "network": "visa",
+    "amount": {
+      "value": 520.0,
+      "currency": "USD"
+    },
+    "transaction_date": "2026-08-19",
+    "filed_date": "2026-09-04",
+    "claim_text": "I ordered a custom desk and tried to cancel it the next day by replying to the order email, but they charged me anyway."
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "policy",
+      "source": "order_page",
+      "timestamp": "2026-08-19T10:00:00Z",
+      "text": "Policy: 'Custom orders may be cancelled within 24 hours, but only through the order-management portal. Email cancellations are not processed.'"
+    },
+    {
+      "evidence_id": "ev_002",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-08-20T06:00:00Z",
+      "text": "Cardholder replied to the order-confirmation email about 20 hours after ordering: 'Please cancel this order.' No merchant confirmation on record."
+    },
+    {
+      "evidence_id": "ev_003",
+      "type": "transaction",
+      "source": "statement",
+      "timestamp": "2026-08-22T00:00:00Z",
+      "text": "Statement: one-time charge of USD 520.00 for the custom desk posted on Aug 22."
+    }
+  ],
+  "labels": {
+    "reason_code": "13.7",
+    "contested_points": {
+      "13.7-r1": {
+        "status": "contested",
+        "satisfied_by": [
+          "ev_001",
+          "ev_002"
+        ]
+      },
+      "13.7-r2": {
+        "status": "merchant_supported",
+        "satisfied_by": [
+          "ev_001"
+        ]
+      },
+      "13.7-r3": {
+        "status": "contested",
+        "satisfied_by": [
+          "ev_001",
+          "ev_002"
+        ]
+      },
+      "13.7-r4": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      },
+      "13.7-r5": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      }
+    },
+    "decision": "insufficient",
+    "notes": "One-off custom order (not a recurring charge - distinct from 13.2). Sympathetic but weak: the cancellation was timely (within 24h) but used email, a method the disclosed policy does not accept, with no confirmation (ev_001, ev_002). Whether a valid cancellation occurred is unresolved - gather portal cancellation proof or written confirmation before filing."
+  }
+}

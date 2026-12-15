@@ -1,0 +1,66 @@
+{
+  "code": "13.7",
+  "network": "visa",
+  "title": "Cancelled Merchandise/Services",
+  "category": "Consumer Disputes",
+  "claim_summary": "The cardholder cancelled an order or service, or returned merchandise, but was still charged or never received the expected credit.",
+  "response_deadline_days": 30,
+  "requirements": [
+    {
+      "id": "13.7-r1",
+      "description": "Evidence the charge was valid \u2014 the cardholder did not cancel or return in accordance with the properly disclosed cancellation/return policy, or the services were rendered (or merchandise kept) before any valid cancellation.",
+      "accepted_evidence": [
+        "policy",
+        "tracking",
+        "email"
+      ],
+      "critical": true
+    },
+    {
+      "id": "13.7-r2",
+      "description": "The cancellation or return policy as disclosed to and accepted by the cardholder at purchase, including the required timeframe and method.",
+      "accepted_evidence": [
+        "policy",
+        "listing_screenshot",
+        "receipt"
+      ],
+      "critical": false
+    },
+    {
+      "id": "13.7-r3",
+      "description": "Proof the cardholder did not return the merchandise, or did not cancel by the required method or within the required time.",
+      "accepted_evidence": [
+        "tracking",
+        "email",
+        "chat"
+      ],
+      "critical": false
+    },
+    {
+      "id": "13.7-r4",
+      "description": "If a credit was issued, documentation showing the cardholder's account was credited.",
+      "accepted_evidence": [
+        "transaction"
+      ],
+      "critical": false
+    },
+    {
+      "id": "13.7-r5",
+      "description": "If resolved directly with the cardholder, written correspondence showing they no longer wish to dispute the charge.",
+      "accepted_evidence": [
+        "email",
+        "chat"
+      ],
+      "critical": false
+    }
+  ],
+  "meta": {
+    "sources": [
+      "https://usa.visa.com/supporting-info/cancelled-merchandise-services-condition-13-7.html",
+      "https://chargebacks911.com/chargeback-reason-codes/visa/13-7-cancelled-merchandise-services/",
+      "https://bd.visa.com/dam/VCOM/global/support-legal/documents/merchants-dispute-management-guidelines.pdf"
+    ],
+    "verified_on": "2026-12-13",
+    "note": "Distinct from 13.2 (recurring subscription) and 13.6 (a promised credit that never posted): 13.7 turns on whether the cancellation/return followed the disclosed policy. Summarized from reputable secondary sources aligned with Visa merchant dispute guidelines; cross-check against current Visa Core Rules or your acquirer before production use."
+  }
+}

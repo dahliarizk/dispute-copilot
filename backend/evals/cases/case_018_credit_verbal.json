@@ -1,0 +1,73 @@
+{
+  "case_id": "case_018_credit_verbal",
+  "advocate_for": "consumer",
+  "difficulty": "hard",
+  "dispute": {
+    "network": "visa",
+    "amount": {
+      "value": 140.0,
+      "currency": "USD"
+    },
+    "transaction_date": "2026-09-30",
+    "filed_date": "2026-10-20",
+    "claim_text": "A support agent told me on the phone I'd get a full refund, but nothing came and now they deny it."
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "transaction",
+      "source": "statement",
+      "timestamp": "2026-10-19T00:00:00Z",
+      "text": "Statement: USD 140.00 charge present; no credit posted."
+    },
+    {
+      "evidence_id": "ev_002",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-10-05T11:00:00Z",
+      "text": "Cardholder to merchant: 'Your agent promised a full refund on our Oct 3 call.'"
+    },
+    {
+      "evidence_id": "ev_003",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-10-06T09:00:00Z",
+      "text": "Merchant: 'We have no record of approving a refund; our policy allows store credit only.'"
+    },
+    {
+      "evidence_id": "ev_004",
+      "type": "policy",
+      "source": "account_page",
+      "timestamp": "2026-09-30T10:00:00Z",
+      "text": "Return policy: 'Store credit only, no cash refunds, within 14 days of purchase.'"
+    }
+  ],
+  "labels": {
+    "reason_code": "13.6",
+    "contested_points": {
+      "13.6-r1": {
+        "status": "contested",
+        "satisfied_by": [
+          "ev_001",
+          "ev_004"
+        ]
+      },
+      "13.6-r2": {
+        "status": "merchant_supported",
+        "satisfied_by": [
+          "ev_004"
+        ]
+      },
+      "13.6-r3": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      },
+      "13.6-r4": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      }
+    },
+    "decision": "insufficient",
+    "notes": "Hard. The alleged refund promise was verbal and unprovable (ev_002 is the cardholder's own assertion); the written policy offers at most store credit within a window the cardholder has not documented (ev_004). Entitlement is genuinely unresolved - gather written proof of the promise or of a timely return before filing."
+  }
+}

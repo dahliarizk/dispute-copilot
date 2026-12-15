@@ -1,0 +1,62 @@
+{
+  "case_id": "case_022_duplicate_true",
+  "advocate_for": "consumer",
+  "difficulty": "clear",
+  "dispute": {
+    "network": "visa",
+    "amount": {
+      "value": 75.0,
+      "currency": "USD"
+    },
+    "transaction_date": "2026-10-08",
+    "filed_date": "2026-10-22",
+    "claim_text": "I was charged $75 twice for a single online order on the same day."
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "transaction",
+      "source": "statement",
+      "timestamp": "2026-10-08T00:00:00Z",
+      "text": "Statement: two identical USD 75.00 charges from the same merchant on the same date."
+    },
+    {
+      "evidence_id": "ev_002",
+      "type": "receipt",
+      "source": "email",
+      "timestamp": "2026-10-08T09:00:00Z",
+      "text": "A single order confirmation (one order number) for USD 75.00."
+    },
+    {
+      "evidence_id": "ev_003",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-10-12T11:00:00Z",
+      "text": "Cardholder to merchant: 'I see two charges for one order.' No merchant response."
+    }
+  ],
+  "labels": {
+    "reason_code": "12.6.1",
+    "contested_points": {
+      "12.6.1-r1": {
+        "status": "consumer_supported",
+        "satisfied_by": [
+          "ev_001",
+          "ev_002"
+        ]
+      },
+      "12.6.1-r2": {
+        "status": "consumer_supported",
+        "satisfied_by": [
+          "ev_002"
+        ]
+      },
+      "12.6.1-r3": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      }
+    },
+    "decision": "fight",
+    "notes": "Clear duplicate: one order confirmation (ev_002) but two identical same-day charges (ev_001). The merchant cannot show two distinct transactions."
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "case_id": "case_016_credit_promised",
+  "advocate_for": "consumer",
+  "difficulty": "clear",
+  "dispute": {
+    "network": "visa",
+    "amount": {
+      "value": 120.0,
+      "currency": "USD"
+    },
+    "transaction_date": "2026-10-01",
+    "filed_date": "2026-10-28",
+    "claim_text": "The merchant emailed confirming my $120 refund two weeks ago, but it never appeared on my statement."
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-10-10T09:00:00Z",
+      "text": "Merchant to cardholder: 'Your refund of USD 120.00 has been approved and will be processed within 5 business days.'"
+    },
+    {
+      "evidence_id": "ev_002",
+      "type": "transaction",
+      "source": "statement",
+      "timestamp": "2026-10-27T00:00:00Z",
+      "text": "Statement: original USD 120.00 charge present; no credit posted in the following three weeks."
+    },
+    {
+      "evidence_id": "ev_003",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-10-22T15:00:00Z",
+      "text": "Cardholder follow-up: 'I still have not received the refund.' No merchant response."
+    }
+  ],
+  "labels": {
+    "reason_code": "13.6",
+    "contested_points": {
+      "13.6-r1": {
+        "status": "consumer_supported",
+        "satisfied_by": [
+          "ev_001",
+          "ev_002"
+        ]
+      },
+      "13.6-r2": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      },
+      "13.6-r3": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      },
+      "13.6-r4": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      }
+    },
+    "decision": "fight",
+    "notes": "Clear: the merchant's own email approves the refund (ev_001) and the statement shows it never posted (ev_002). Entitlement is not in question, so the policy point does not arise."
+  }
+}

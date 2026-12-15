@@ -1,0 +1,52 @@
+{
+  "case_id": "case_024_duplicate_unresolved",
+  "advocate_for": "consumer",
+  "difficulty": "hard",
+  "dispute": {
+    "network": "visa",
+    "amount": {
+      "value": 60.0,
+      "currency": "USD"
+    },
+    "transaction_date": "2026-10-03",
+    "filed_date": "2026-10-18",
+    "claim_text": "There are two identical $60 charges from a restaurant on the same night. I only remember paying once."
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "transaction",
+      "source": "statement",
+      "timestamp": "2026-10-03T00:00:00Z",
+      "text": "Statement: two USD 60.00 charges from the same restaurant the same evening (card-present)."
+    },
+    {
+      "evidence_id": "ev_002",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-10-10T09:00:00Z",
+      "text": "Cardholder to merchant: 'I was charged twice.' No response yet; no receipts retained."
+    }
+  ],
+  "labels": {
+    "reason_code": "12.6.1",
+    "contested_points": {
+      "12.6.1-r1": {
+        "status": "contested",
+        "satisfied_by": [
+          "ev_001"
+        ]
+      },
+      "12.6.1-r2": {
+        "status": "gap",
+        "satisfied_by": []
+      },
+      "12.6.1-r3": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      }
+    },
+    "decision": "insufficient",
+    "notes": "Hard. Two identical same-day charges (ev_001) are suggestive of a duplicate, but a card-present restaurant can produce two legitimate charges (re-swipe, separate tabs, tip adjustment). With no receipts or merchant records, the single-vs-two-transaction question is unresolved - request itemized records before filing."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "code": "13.6",
+  "network": "visa",
+  "title": "Credit Not Processed",
+  "category": "Consumer Disputes",
+  "claim_summary": "The cardholder was promised or issued a refund or credit (for example a credit or void receipt) that was never processed to their account.",
+  "response_deadline_days": 30,
+  "requirements": [
+    {
+      "id": "13.6-r1",
+      "description": "Proof the credit was already processed to the cardholder's account (a dated credit transaction for the amount owed), or that under the properly disclosed terms the cardholder was not entitled to a credit.",
+      "accepted_evidence": [
+        "transaction",
+        "policy"
+      ],
+      "critical": true
+    },
+    {
+      "id": "13.6-r2",
+      "description": "Documentation of the refund, return, or cancellation policy as disclosed to and accepted by the cardholder at the time of purchase.",
+      "accepted_evidence": [
+        "policy",
+        "listing_screenshot",
+        "receipt"
+      ],
+      "critical": false
+    },
+    {
+      "id": "13.6-r3",
+      "description": "If a credit was issued, proof its date and amount match what the cardholder was owed.",
+      "accepted_evidence": [
+        "transaction"
+      ],
+      "critical": false
+    },
+    {
+      "id": "13.6-r4",
+      "description": "If resolved directly with the cardholder, written correspondence showing they no longer wish to dispute the charge.",
+      "accepted_evidence": [
+        "email",
+        "chat"
+      ],
+      "critical": false
+    }
+  ],
+  "meta": {
+    "sources": [
+      "https://usa.visa.com/supporting-info/credit-not-processed-condition-13-6.html",
+      "https://www.chargebackgurus.com/chargeback-reason-codes/visa/dispute-reason-code-13-6-consumer-disputes",
+      "https://bd.visa.com/dam/VCOM/global/support-legal/documents/merchants-dispute-management-guidelines.pdf"
+    ],
+    "verified_on": "2026-12-13",
+    "note": "Closely related to 13.7; 13.6 is a promised/issued credit that never posted, independent of a return. A properly disclosed no-refund policy can defeat the claim. Summarized from reputable secondary sources aligned with Visa merchant dispute guidelines; cross-check against current Visa Core Rules or your acquirer before production use."
+  }
+}

@@ -49,7 +49,9 @@ def _client() -> anthropic.Anthropic:
     )
 
 
-def call[T: BaseModel](prompt: LoadedPrompt, output_model: type[T]) -> LLMResult[T]:
+def call[T: BaseModel](
+    prompt: LoadedPrompt, output_model: type[T], *, retry_on_truncation: bool = True
+) -> LLMResult[T]:
     """Call the bundle's model and parse the result into output_model."""
     client = _client()
     user_content = _render_examples(prompt.examples) + prompt.user
@@ -80,6 +82,9 @@ def call[T: BaseModel](prompt: LoadedPrompt, output_model: type[T]) -> LLMResult
             text_parts.append(text)
     if output is None:
         stop = getattr(parsed, "stop_reason", "unknown")
+        if stop == "max_tokens" and retry_on_truncation:
+            # A fresh sample rarely repeats the same degenerate truncation.
+            return call(prompt, output_model, retry_on_truncation=False)
         snippet = " ".join(text_parts)[:500]
         raise LLMError(
             f"Model returned no parsed output for {prompt.bundle!r} "

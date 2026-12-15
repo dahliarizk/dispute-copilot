@@ -1,0 +1,73 @@
+{
+  "case_id": "case_021_cancelled_merchant",
+  "advocate_for": "merchant",
+  "difficulty": "medium",
+  "dispute": {
+    "network": "visa",
+    "amount": {
+      "value": 500.0,
+      "currency": "USD"
+    },
+    "transaction_date": "2026-09-12",
+    "filed_date": "2026-09-30",
+    "claim_text": "The cardholder is disputing a $500 charge for a completed consulting session, claiming they cancelled."
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "policy",
+      "source": "booking_page",
+      "timestamp": "2026-09-01T10:00:00Z",
+      "text": "Policy: 'Sessions cancelled at least 24 hours in advance are refundable; sessions attended or cancelled with less notice are non-refundable.'"
+    },
+    {
+      "evidence_id": "ev_002",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-09-12T18:00:00Z",
+      "text": "Booking confirmation and post-session thread showing the consulting session took place as scheduled on Sep 12."
+    },
+    {
+      "evidence_id": "ev_003",
+      "type": "chat",
+      "source": "support_chat",
+      "timestamp": "2026-09-13T10:00:00Z",
+      "text": "Cardholder message the day after the session: 'I want to cancel and get a refund.'"
+    }
+  ],
+  "labels": {
+    "reason_code": "13.7",
+    "contested_points": {
+      "13.7-r1": {
+        "status": "merchant_supported",
+        "satisfied_by": [
+          "ev_001",
+          "ev_002",
+          "ev_003"
+        ]
+      },
+      "13.7-r2": {
+        "status": "merchant_supported",
+        "satisfied_by": [
+          "ev_001"
+        ]
+      },
+      "13.7-r3": {
+        "status": "merchant_supported",
+        "satisfied_by": [
+          "ev_003"
+        ]
+      },
+      "13.7-r4": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      },
+      "13.7-r5": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      }
+    },
+    "decision": "fight",
+    "notes": "Merchant advocate. The service was rendered (ev_002) and the cancellation came the day after, outside the disclosed 24-hour refundable window (ev_001, ev_003), so the charge was valid."
+  }
+}

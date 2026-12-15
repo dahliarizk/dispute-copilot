@@ -1,0 +1,67 @@
+{
+  "case_id": "case_017_credit_already_posted",
+  "advocate_for": "consumer",
+  "difficulty": "medium",
+  "dispute": {
+    "network": "visa",
+    "amount": {
+      "value": 89.0,
+      "currency": "USD"
+    },
+    "transaction_date": "2026-09-20",
+    "filed_date": "2026-10-18",
+    "claim_text": "I was told my $89 refund had been processed, but I can't find the credit on my statement, so I don't think it ever went through."
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-10-12T10:00:00Z",
+      "text": "Merchant to cardholder: 'Your refund of USD 89.00 was processed on Oct 12 to your Visa ending 4321.'"
+    },
+    {
+      "evidence_id": "ev_002",
+      "type": "transaction",
+      "source": "statement",
+      "timestamp": "2026-10-13T00:00:00Z",
+      "text": "Statement: a credit of USD 89.00 posted on Oct 13 from the merchant."
+    },
+    {
+      "evidence_id": "ev_003",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-10-16T09:00:00Z",
+      "text": "Cardholder: 'I don't see it.' Merchant reply points to the posted Oct 13 credit."
+    }
+  ],
+  "labels": {
+    "reason_code": "13.6",
+    "contested_points": {
+      "13.6-r1": {
+        "status": "merchant_supported",
+        "satisfied_by": [
+          "ev_001",
+          "ev_002"
+        ]
+      },
+      "13.6-r2": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      },
+      "13.6-r3": {
+        "status": "merchant_supported",
+        "satisfied_by": [
+          "ev_001",
+          "ev_002"
+        ]
+      },
+      "13.6-r4": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      }
+    },
+    "decision": "accept",
+    "notes": "Clean 13.6 (credit processing, not a return entitlement): the refund was in fact processed - a merchant confirmation (ev_001) and a posted credit on the statement (ev_002) - so the 'not processed' claim is contradicted. The cardholder likely missed it. Not winnable; honest output is accept."
+  }
+}

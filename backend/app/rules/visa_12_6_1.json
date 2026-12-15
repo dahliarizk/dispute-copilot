@@ -1,0 +1,45 @@
+{
+  "code": "12.6.1",
+  "network": "visa",
+  "title": "Duplicate Processing",
+  "category": "Processing Errors",
+  "claim_summary": "The cardholder asserts a single transaction was processed more than once \u2014 same card, date, and amount \u2014 resulting in a double charge.",
+  "response_deadline_days": 30,
+  "requirements": [
+    {
+      "id": "12.6.1-r1",
+      "description": "Evidence the disputed charges were two separate, valid transactions rather than one processed more than once \u2014 distinct transaction records with different authorization codes, order numbers, dates, or items.",
+      "accepted_evidence": [
+        "transaction",
+        "receipt"
+      ],
+      "critical": true
+    },
+    {
+      "id": "12.6.1-r2",
+      "description": "Itemized documentation for each transaction (invoice or order confirmation) showing the goods or services, date, and amount, demonstrating the transactions were distinct.",
+      "accepted_evidence": [
+        "receipt",
+        "email"
+      ],
+      "critical": false
+    },
+    {
+      "id": "12.6.1-r3",
+      "description": "If one of the charges was already reversed, documentation showing the cardholder's account was credited for the duplicate.",
+      "accepted_evidence": [
+        "transaction"
+      ],
+      "critical": false
+    }
+  ],
+  "meta": {
+    "sources": [
+      "https://usa.visa.com/supporting-info/duplicate-processing-condition-12-6-1.html",
+      "https://www.chargebackgurus.com/chargeback-reason-codes/visa/dispute-reason-code-12-6-1-processing-errors",
+      "https://bd.visa.com/dam/VCOM/global/support-legal/documents/merchants-dispute-management-guidelines.pdf"
+    ],
+    "verified_on": "2026-12-13",
+    "note": "Processing-error code: if the merchant cannot show two distinct transactions, the duplicate charge is refunded. Summarized from reputable secondary sources aligned with Visa merchant dispute guidelines; cross-check against current Visa Core Rules or your acquirer before production use."
+  }
+}

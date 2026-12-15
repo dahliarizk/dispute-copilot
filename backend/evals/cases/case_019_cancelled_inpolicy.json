@@ -1,0 +1,74 @@
+{
+  "case_id": "case_019_cancelled_inpolicy",
+  "advocate_for": "consumer",
+  "difficulty": "clear",
+  "dispute": {
+    "network": "visa",
+    "amount": {
+      "value": 300.0,
+      "currency": "USD"
+    },
+    "transaction_date": "2026-10-05",
+    "filed_date": "2026-10-30",
+    "claim_text": "I placed a one-time order for event catering and cancelled it in writing within the 14-day cancellation window the merchant allows, but they charged me the full $300 anyway."
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "policy",
+      "source": "signup_page",
+      "timestamp": "2026-10-05T10:00:00Z",
+      "text": "Policy: 'One-time orders may be cancelled within 14 days of booking for a full refund. Submit via the account portal or email support.'"
+    },
+    {
+      "evidence_id": "ev_002",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-10-10T09:00:00Z",
+      "text": "Cardholder cancellation email to support (day 5) for the catering order, with merchant auto-acknowledgement: 'We received your cancellation request.'"
+    },
+    {
+      "evidence_id": "ev_003",
+      "type": "transaction",
+      "source": "statement",
+      "timestamp": "2026-10-25T00:00:00Z",
+      "text": "Statement: full USD 300.00 charge for the catering order posted on day 20, after the cancellation."
+    }
+  ],
+  "labels": {
+    "reason_code": "13.7",
+    "contested_points": {
+      "13.7-r1": {
+        "status": "consumer_supported",
+        "satisfied_by": [
+          "ev_001",
+          "ev_002",
+          "ev_003"
+        ]
+      },
+      "13.7-r2": {
+        "status": "consumer_supported",
+        "satisfied_by": [
+          "ev_001",
+          "ev_002"
+        ]
+      },
+      "13.7-r3": {
+        "status": "consumer_supported",
+        "satisfied_by": [
+          "ev_002"
+        ]
+      },
+      "13.7-r4": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      },
+      "13.7-r5": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      }
+    },
+    "decision": "fight",
+    "notes": "Clean one-off 13.7 (a single catering order, not a recurring membership - distinct from 13.2): the cardholder cancelled within the window by an accepted method and the merchant acknowledged it (ev_001, ev_002), yet charged them afterward (ev_003). The charge was not valid."
+  }
+}

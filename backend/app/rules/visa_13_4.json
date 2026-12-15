@@ -1,0 +1,56 @@
+{
+  "code": "13.4",
+  "network": "visa",
+  "title": "Counterfeit Merchandise",
+  "category": "Consumer Disputes",
+  "claim_summary": "The cardholder asserts the goods they received are counterfeit or inauthentic, typically confirmed by a party qualified to judge authenticity.",
+  "response_deadline_days": 30,
+  "requirements": [
+    {
+      "id": "13.4-r1",
+      "description": "A detailed rebuttal with evidence the merchandise was genuine \u2014 proof it was sourced from the brand owner or an authorized distributor \u2014 addressing the counterfeit allegation. A cardholder's counterfeit claim should rest on a determination by a party qualified to judge authenticity; absent that, it is weak.",
+      "accepted_evidence": [
+        "receipt",
+        "listing_screenshot",
+        "email"
+      ],
+      "critical": true
+    },
+    {
+      "id": "13.4-r2",
+      "description": "Proof the cardholder did not notify the merchant of the counterfeit claim or attempt to return or surrender the merchandise before disputing.",
+      "accepted_evidence": [
+        "email",
+        "chat",
+        "tracking"
+      ],
+      "critical": false
+    },
+    {
+      "id": "13.4-r3",
+      "description": "If a refund was already issued, documentation showing the cardholder's account was credited.",
+      "accepted_evidence": [
+        "transaction"
+      ],
+      "critical": false
+    },
+    {
+      "id": "13.4-r4",
+      "description": "If resolved directly with the cardholder, written correspondence showing they no longer wish to dispute the charge.",
+      "accepted_evidence": [
+        "email",
+        "chat"
+      ],
+      "critical": false
+    }
+  ],
+  "meta": {
+    "sources": [
+      "https://usa.visa.com/supporting-info/counterfeit-merchandise-condition-13-4.html",
+      "https://www.chargebackgurus.com/chargeback-reason-codes/visa/dispute-reason-code-13-4-consumer-disputes",
+      "https://bd.visa.com/dam/VCOM/global/support-legal/documents/merchants-dispute-management-guidelines.pdf"
+    ],
+    "verified_on": "2026-12-13",
+    "note": "Visa requires the counterfeit determination to come from a party qualified to judge authenticity (brand owner, expert, or government agency). Summarized from reputable secondary sources aligned with Visa merchant dispute guidelines; cross-check against current Visa Core Rules or your acquirer before production use."
+  }
+}

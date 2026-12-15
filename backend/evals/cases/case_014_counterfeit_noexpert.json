@@ -1,0 +1,63 @@
+{
+  "case_id": "case_014_counterfeit_noexpert",
+  "advocate_for": "consumer",
+  "difficulty": "hard",
+  "dispute": {
+    "network": "visa",
+    "amount": {
+      "value": 210.0,
+      "currency": "USD"
+    },
+    "transaction_date": "2026-09-10",
+    "filed_date": "2026-09-28",
+    "claim_text": "The watch feels cheap and I think it's a fake, not a real branded watch."
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_001",
+      "type": "listing_screenshot",
+      "source": "store_page",
+      "timestamp": "2026-09-10T11:00:00Z",
+      "text": "Listing: 'Authentic branded watch.'"
+    },
+    {
+      "evidence_id": "ev_002",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-09-22T14:00:00Z",
+      "text": "Cardholder to merchant: 'It feels fake, the weight is off.' No expert opinion provided."
+    },
+    {
+      "evidence_id": "ev_003",
+      "type": "email",
+      "source": "email",
+      "timestamp": "2026-09-23T09:00:00Z",
+      "text": "Merchant reply: 'All our stock is sourced from authorized distributors.' No invoice attached."
+    }
+  ],
+  "labels": {
+    "reason_code": "13.4",
+    "contested_points": {
+      "13.4-r1": {
+        "status": "gap",
+        "satisfied_by": []
+      },
+      "13.4-r2": {
+        "status": "consumer_supported",
+        "satisfied_by": [
+          "ev_002"
+        ]
+      },
+      "13.4-r3": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      },
+      "13.4-r4": {
+        "status": "not_applicable",
+        "satisfied_by": []
+      }
+    },
+    "decision": "insufficient",
+    "notes": "Hard. A 13.4 claim needs a determination by a party qualified to judge authenticity; the cardholder has only a subjective impression (ev_002), and the merchant's 'authorized distributor' reply (ev_003) is generic and unbacked. The critical point is a gap - get a professional authentication before filing."
+  }
+}
