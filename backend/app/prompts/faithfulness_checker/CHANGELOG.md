@@ -1,5 +1,10 @@
 # faithfulness_checker changelog
 
+## 0.4.0
+- Extend the tool-supplied-metadata exemption to dispute-record facts (disputed amount and
+  currency, transaction and dispute-filing dates). Surfaced in P3: good drafts were flagged for
+  stating the disputed amount, which lives in the dispute record, not an evidence item.
+
 ## 0.3.0
 - Exempt tool-supplied procedural metadata (response deadline, reason code, filing party,
   requirement framing) from faithfulness checks; these are not evidentiary claims.
